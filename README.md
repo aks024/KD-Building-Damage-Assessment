@@ -61,3 +61,30 @@ docs/
   architecture/
   screenshots/
   third_party/
+
+
+## TerraVision Dashboard Screenshots
+
+### Dashboard overview
+![Dashboard overview](docs/screenshots/01-dashboard-overview.png)
+
+### Model selection
+![Model selection](docs/screenshots/02-model-selection.png)
+
+### Geospatial map
+![Geospatial map](docs/screenshots/03-geospatial-map.png)
+
+### Building footprints
+![Building footprints](docs/screenshots/04-building-footprints.png)
+
+### Damage prediction
+![Damage prediction](docs/screenshots/05-damage-prediction.png)
+
+### Model inference
+![Model inference](docs/screenshots/06-model-inference.png)
+
+### Dashboard analysis
+![Dashboard analysis](docs/screenshots/07-dashboard-analysis.png)
+
+### TerraVision interface
+![TerraVision interface](docs/screenshots/08-terravision-interface.png)
