@@ -1,0 +1,11 @@
+numpy
+scikit-learn
+torch
+torchvision
+timm
+Pillow
+rasterio
+fastapi
+uvicorn
+python-multipart
+shapely

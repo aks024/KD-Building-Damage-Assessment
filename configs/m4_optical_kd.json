@@ -1,0 +1,59 @@
+{
+  "experiment": "M4_Optical_Knowledge_Distillation",
+  "model": {
+    "name": "M1OpticalSiameseSwin",
+    "num_classes": 4,
+    "img_size": 256,
+    "pretrained": false
+  },
+  "teacher": {
+    "architecture": "M3_SwinLarge_VMambaSmall",
+    "checkpoint": "results/m3_continuation/best.pt",
+    "checkpoint_epoch": 12,
+    "pathway": "optical_only",
+    "logits": "optical_logits",
+    "frozen": true
+  },
+  "train_csv": "data/splits/train_grouped.csv",
+  "validation_csv": "data/splits/validation_grouped.csv",
+  "test_data_access": false,
+  "seed": 42,
+  "device": "mps",
+  "precision": "fp32",
+  "batch_size": 16,
+  "num_workers": 2,
+  "max_epochs": 50,
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001
+  },
+  "loss": {
+    "damage": "CrossEntropyLoss",
+    "change": "BCEWithLogitsLoss",
+    "change_weight": 1.0,
+    "distillation": "KLDivLoss",
+    "temperature": 2.0,
+    "kd_weight": 0.5,
+    "kl_reduction": "batchmean"
+  },
+  "scheduler": {
+    "name": "ReduceLROnPlateau",
+    "mode": "max",
+    "factor": 0.5,
+    "patience": 2,
+    "threshold": 0.001,
+    "threshold_mode": "abs",
+    "min_lr": 0.000001
+  },
+  "early_stopping": {
+    "enabled": true,
+    "patience": 7,
+    "min_delta": 0.0
+  },
+  "checkpoint_selection": {
+    "metric": "damaged_class_macro_f1",
+    "mode": "max"
+  },
+  "output_dir": "results/M4_optical_KD"
+}

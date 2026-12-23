@@ -1,0 +1,85 @@
+{
+  "experiment": "M5_SAR_KD_V5",
+  "model": {
+    "name": "M2SARSiameseVMamba",
+    "num_classes": 4,
+    "input_channels": 2,
+    "input_size": 32,
+    "feature_dim": 768,
+    "fusion_dim": 2304,
+    "pretrained": false
+  },
+  "teacher": {
+    "architecture": "M3_SwinLarge_VMambaSmall",
+    "checkpoint": "results/m3_continuation/best.pt",
+    "checkpoint_epoch": 12,
+    "pathway": "full_multimodal",
+    "logits": "fused_logits",
+    "frozen": true,
+    "cache_batch_size": 4,
+    "cache_num_workers": 0,
+    "reuse_train_logits": "results/m3_train_teacher_diagnostic/teacher_logits.npy",
+    "reuse_train_sample_ids": "results/m3_train_teacher_diagnostic/sample_ids.npy",
+    "reuse_train_labels": "results/m3_train_teacher_diagnostic/labels.npy"
+  },
+  "train_csv": "data/splits/train_grouped.csv",
+  "validation_csv": "data/splits/validation_grouped.csv",
+  "test_data_access": false,
+  "seed": 42,
+  "device": "mps",
+  "precision": "fp32",
+  "memory_format": "contiguous",
+  "batch_size": 16,
+  "num_workers": 2,
+  "persistent_workers": true,
+  "prefetch_factor": 2,
+  "max_epochs": 50,
+  "optimizer": {
+    "name": "AdamW",
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001
+  },
+  "loss": {
+    "damage": "WeightedCrossEntropyLoss",
+    "class_weights": [
+      0.34,
+      1.439,
+      0.947,
+      1.274
+    ],
+    "distillation": "ReliabilityWeightedClassBalancedKL",
+    "temperature": 2.0,
+    "kd_weight": 0.2,
+    "kl_reduction": "per_sample_weighted_mean",
+    "reliability_source": "M3_training_true_class_probability",
+    "reliability_normalization": "training_class_mean",
+    "reliability_formula": "N/(4*N_class) * q_i/mean_q_class",
+    "reliability_temperature": 1.0
+  },
+  "scheduler": {
+    "name": "ReduceLROnPlateau",
+    "mode": "max",
+    "factor": 0.5,
+    "patience": 3,
+    "threshold": 0.003,
+    "threshold_mode": "abs",
+    "min_lr": 1e-06
+  },
+  "early_stopping": {
+    "enabled": true,
+    "patience": 10,
+    "min_delta": 0.0
+  },
+  "checkpoint_selection": {
+    "metric": "damaged_class_macro_f1",
+    "mode": "max"
+  },
+  "dataset": {
+    "student_class": "KD3SARSharedNormDataset",
+    "student_normalization": "shared_train_channel_zscore",
+    "teacher_class": "KD3MultimodalDataset",
+    "teacher_sar_normalization": "per_crop_channel_zscore",
+    "teacher_optical_normalization": "model_internal_imagenet"
+  },
+  "output_dir": "results/M5_sar_KD_v5"
+}
