@@ -1,90 +1,106 @@
-# Knowledge Distillation for Multimodal Building Damage Assessment
+# Knowledge-Distillation-Based Building Damage Assessment
 
-**Research status: Work in Progress**
+A multimodal deep learning project for **building-level post-disaster damage assessment** using pre- and post-disaster satellite imagery. The project investigates how optical imagery and Synthetic Aperture Radar (SAR) can be combined through knowledge distillation to support damage classification when one or more modalities are unavailable.
 
-This repository contains selected model architectures, knowledge-distillation training pipelines, experiment configurations, and the TerraVision dashboard for a research project on building-level damage assessment using multimodal remote-sensing imagery.
+## Project Overview
 
-## Research task
+The system classifies buildings into four damage categories:
 
-The objective is to classify building damage using pre-event and post-event optical and Synthetic Aperture Radar (SAR) imagery.
-
-Four damage categories are considered:
-
-| Label | Damage category |
+| Class | Damage level |
 |---|---|
 | 0 | No damage |
 | 1 | Minor damage |
 | 2 | Major damage |
 | 3 | Destroyed |
 
-## Model variants
+It uses pre- and post-disaster imagery from the xBD dataset and Sentinel-1 SAR data from xBD-S12. The central research objective is to investigate multimodal teacher–student learning and the transfer of damage-related knowledge from a multimodal model to modality-specific students.
 
-The project contains three architecture definitions and two knowledge-distillation training variants. M4 reuses the M1 architecture, and M5 reuses the M2 architecture.
+## Model Architecture
 
-| Model | Architecture / role | Description |
+The project contains five model configurations:
+
+| Model | Architecture | Role |
 |---|---|---|
-| M1 | Siamese Swin-Tiny | Optical baseline |
-| M2 | Siamese VMamba | SAR baseline |
-| M3 | Swin-Large + VMamba-Small | Multimodal teacher |
-| M4 | Optical student | M1 student distilled from M3 optical-only logits |
-| M5 | SAR student | M2 student trained using reliability-weighted distillation from M3 fused logits (V5 training pipeline) |
+| **M1** | Siamese Swin Transformer-Tiny | Optical-only baseline |
+| **M2** | Siamese VMamba | SAR-only baseline |
+| **M3** | Swin Transformer-Large + VMamba-Small | Multimodal teacher |
+| **M4** | Optical student based on M1 | Knowledge distillation from M3 optical predictions |
+| **M5** | SAR student based on M2 | Knowledge distillation from M3 multimodal predictions |
 
-## Architecture
+**Knowledge distillation:** M3 acts as the multimodal teacher. M4 and M5 investigate transferring its learned representations and predictions to students that operate with individual modalities.
+
+The M5 experiments include reliability-weighted, class-balanced distillation strategies.
+
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Programming | Python |
+| Deep Learning | PyTorch |
+| Vision Models | timm, Swin Transformer |
+| State-space Models | VMamba |
+| Data Processing | NumPy, Pandas, OpenCV |
+| Evaluation | Scikit-learn |
+| Dashboard Frontend | React, Vite, JavaScript |
+| Geospatial Visualization | Leaflet, React Leaflet |
+| Backend | FastAPI |
+| Development | Git, GitHub, macOS |
+
+## Key Findings
+
+- A multimodal teacher–student framework provides a basis for transferring knowledge from combined optical and SAR inputs to modality-specific models.
+- Optical-only students can learn useful damage-related information from the multimodal teacher.
+- Validation performance does not necessarily translate to unseen disaster events. This highlights the importance of event-held-out evaluation and robust generalization.
+- Class imbalance and differences between disaster events remain significant challenges, particularly for minority damage categories.
+- Reliability-weighted and class-balanced distillation are being investigated to improve SAR student learning.
+
+**Evaluation approach:** The experiments use event-based data splits to assess generalization beyond the disaster events observed during training. Metrics include accuracy, macro-F1, damaged-class macro-F1, and per-event evaluation.
+
+## TerraVision Dashboard
+
+TerraVision is the project's interactive geospatial interface for exploring building footprints, selecting model configurations, and visualizing building damage assessment outputs.
+
+### Dashboard Screenshots
+
+| Dashboard overview | Model selection |
+|---|---|
+| ![Dashboard overview](docs/screenshots/01-dashboard-overview.png) | ![Model selection](docs/screenshots/02-model-selection.png) |
+
+| Geospatial map | Building footprints |
+|---|---|
+| ![Geospatial map](docs/screenshots/03-geospatial-map.png) | ![Building footprints](docs/screenshots/04-building-footprints.png) |
+
+| Damage prediction | Model inference |
+|---|---|
+| ![Damage prediction](docs/screenshots/05-damage-prediction.png) | ![Model inference](docs/screenshots/06-model-inference.png) |
+
+| Dashboard analysis | TerraVision interface |
+|---|---|
+| ![Dashboard analysis](docs/screenshots/07-dashboard-analysis.png) | ![TerraVision interface](docs/screenshots/08-terravision-interface.png) |
+
+## Project Architecture
 
 ![Overall architecture](docs/architecture/OVERALL_ARCHITECTURE.png)
 
-## Repository structure
+## Repository Structure
 
 ```text
-models/
-  m1_optical.py
-  m2_sar.py
-  m3_multimodal_teacher.py
+KD-Building-Damage-Assessment/
+├── configs/          # Model and training configurations
+├── dashboard/       # React frontend and FastAPI backend
+├── docs/             # Architecture, screenshots and documentation
+├── models/           # M1, M2 and M3 model definitions
+├── scripts/          # Training, evaluation and analysis scripts
+├── requirements.txt
+└── README.md
+```
 
-scripts/
-  train_m4_optical_kd.py
-  train_m5_sar_kd_v5.py
-  kd3_optical_dataset.py
-  kd3_dataset_shared.py
-  kd3_multimodal_dataset.py
+## Research Status
 
-configs/
-  m4_optical_kd.json
-  m5_sar_kd_v5.json
+This repository contains the research implementation, model definitions, training and evaluation scripts, and TerraVision dashboard. Experimental findings are ongoing; reported results should be interpreted in the context of their respective validation and held-out test splits.
 
-dashboard/
-  backend/
-  src/
-  public/
+Dataset files and trained checkpoints are not included in this repository.
 
-docs/
-  architecture/
-  screenshots/
-  third_party/
+## License
 
-
-## TerraVision Dashboard Screenshots
-
-### Dashboard overview
-![Dashboard overview](docs/screenshots/01-dashboard-overview.png)
-
-### Model selection
-![Model selection](docs/screenshots/02-model-selection.png)
-
-### Geospatial map
-![Geospatial map](docs/screenshots/03-geospatial-map.png)
-
-### Building footprints
-![Building footprints](docs/screenshots/04-building-footprints.png)
-
-### Damage prediction
-![Damage prediction](docs/screenshots/05-damage-prediction.png)
-
-### Model inference
-![Model inference](docs/screenshots/06-model-inference.png)
-
-### Dashboard analysis
-![Dashboard analysis](docs/screenshots/07-dashboard-analysis.png)
-
-### TerraVision interface
-![TerraVision interface](docs/screenshots/08-terravision-interface.png)
+The project source code is provided for research and educational purposes. Refer to the included third-party license documentation for VMamba licensing information.
